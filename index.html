@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Engineering — Guia de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1816;
+  --paper:#F2EEE6;
+  --cream:#FBF8F1;
+  --amber:#C9743A;
+  --moss:#5C7A4A;
+  --brick:#A8503C;
+  --ink-soft:#5a534c;
+  --line:#d9d2c5;
+  --card-shadow:0 1px 2px rgba(26,24,22,.04),0 8px 24px rgba(26,24,22,.06);
+  --display:'Fraunces',Georgia,serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--amber);color:var(--cream)}
+
+/* ---------- LAYOUT ---------- */
+.wrap{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+nav.side{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--ink);color:var(--cream);
+  padding:32px 24px;
+}
+nav.side::-webkit-scrollbar{width:6px}
+nav.side::-webkit-scrollbar-thumb{background:#3a352f;border-radius:3px}
+main{padding:0;max-width:880px;margin:0 auto;width:100%}
+.content{padding:64px 56px 120px}
+
+/* ---------- SIDEBAR ---------- */
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.brand-title{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.15;margin-bottom:28px;color:var(--cream)}
+.nav-section{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7d7568;margin:24px 0 10px}
+nav.side a{
+  display:flex;gap:10px;align-items:baseline;
+  color:#cfc7ba;text-decoration:none;font-size:13.5px;
+  padding:7px 10px;border-radius:8px;transition:all .15s;line-height:1.35;
+}
+nav.side a:hover{background:#26221d;color:var(--cream)}
+nav.side a.active{background:#2e2922;color:var(--cream)}
+nav.side a .num{font-family:var(--mono);font-size:11px;color:var(--amber);flex-shrink:0;width:18px}
+
+/* ---------- HERO ---------- */
+.hero{padding:80px 56px 56px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+.hero h1{font-family:var(--display);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;letter-spacing:-.02em;margin-bottom:20px}
+.hero h1 em{font-style:italic;color:var(--amber)}
+.hero .lead{font-size:18px;color:var(--ink-soft);max-width:620px}
+.hero-meta{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap}
+.hero-meta div{font-size:13px;color:var(--ink-soft)}
+.hero-meta strong{display:block;font-family:var(--mono);font-size:20px;color:var(--ink);font-weight:600}
+
+/* ---------- SECTIONS ---------- */
+section{margin-bottom:72px;scroll-margin-top:24px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+h2{font-family:var(--display);font-weight:600;font-size:34px;letter-spacing:-.015em;line-height:1.1;margin-bottom:8px}
+.section-sub{color:var(--ink-soft);font-size:16px;margin-bottom:28px;max-width:640px}
+h3{font-family:var(--display);font-weight:600;font-size:22px;margin:36px 0 12px;letter-spacing:-.01em}
+h4{font-size:15px;font-weight:600;margin:22px 0 8px;letter-spacing:.01em}
+p{margin-bottom:14px;color:#2c2823}
+.content ul{margin:0 0 16px;padding-left:0;list-style:none}
+.content ul li{position:relative;padding-left:24px;margin-bottom:9px;color:#2c2823}
+.content ul li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;background:var(--amber);border-radius:2px;transform:rotate(45deg)}
+.content ul li strong{font-weight:600;color:var(--ink)}
+
+/* ---------- TERM (glossário inline) ---------- */
+.term{
+  border-bottom:2px dotted var(--amber);cursor:help;font-weight:600;
+  position:relative;color:var(--ink);
+}
+.term .tip{
+  visibility:hidden;opacity:0;position:absolute;bottom:140%;left:50%;
+  transform:translateX(-50%) translateY(6px);
+  background:var(--ink);color:var(--cream);padding:12px 14px;border-radius:12px;
+  font-family:var(--body);font-weight:400;font-size:12.5px;line-height:1.5;
+  width:280px;z-index:20;transition:all .18s;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  text-align:left;pointer-events:none;
+}
+.term .tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--ink)}
+.term:hover .tip{visibility:visible;opacity:1;transform:translateX(-50%) translateY(0)}
+.term .tip b{color:var(--amber)}
+
+/* ---------- CARDS ---------- */
+.card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin:18px 0;box-shadow:var(--card-shadow)}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+@media(max-width:640px){.card-grid{grid-template-columns:1fr}}
+.mini{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--card-shadow)}
+.mini .ico{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.mini h4{margin:0 0 6px;font-size:16px}
+.mini p{font-size:13.5px;color:var(--ink-soft);margin:0}
+
+/* ---------- ANALOGY ---------- */
+.analogy{background:#fff;border-left:4px solid var(--moss);border-radius:0 14px 14px 0;padding:18px 22px;margin:18px 0}
+.analogy .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);margin-bottom:6px;font-weight:600}
+.analogy p{margin:0;font-size:14.5px;color:#2c2823}
+
+/* ---------- PROMPT CARD ---------- */
+.prompt-card{background:var(--ink);border-radius:16px;overflow:hidden;margin:18px 0;box-shadow:0 12px 30px rgba(26,24,22,.18)}
+.prompt-bar{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid #2e2922;align-items:center}
+.prompt-bar .d{width:12px;height:12px;border-radius:50%}
+.prompt-bar .d.r{background:#e0604f}.prompt-bar .d.y{background:#e8b23a}.prompt-bar .d.g{background:#6fae54}
+.prompt-bar span{font-family:var(--mono);font-size:11px;color:#7d7568;margin-left:8px}
+.prompt-body{padding:20px 22px;font-family:var(--mono);font-size:13px;line-height:1.7;color:#e8e2d6}
+.prompt-body .c{color:#7d7568}
+.prompt-body .k{color:var(--amber)}
+.prompt-body .g{color:#8db872}
+
+/* ---------- BAD/GOOD ---------- */
+.bg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+@media(max-width:640px){.bg-grid{grid-template-columns:1fr}}
+.bad,.good{border-radius:16px;padding:20px;font-size:14px}
+.bad{background:#faf0ed;border:1px solid #e8c4ba}
+.good{background:#eef2e9;border:1px solid #c4d4b6}
+.bad .tag,.good .tag{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:600;margin-bottom:8px;display:inline-block}
+.bad .tag{color:var(--brick)}.good .tag{color:var(--moss)}
+.bad p,.good p{margin:0;color:#2c2823;font-size:13.5px}
+
+/* ---------- TABLE ---------- */
+.t-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--cream)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:14px 16px;border-bottom:2px solid var(--line);font-weight:600}
+td{padding:13px 16px;border-bottom:1px solid var(--line);color:#2c2823;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td strong{color:var(--ink)}
+
+/* ---------- STEPS / FLOW ---------- */
+.flow{margin:20px 0}
+.step{display:flex;gap:18px;margin-bottom:4px}
+.step .marker{display:flex;flex-direction:column;align-items:center}
+.step .num{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:600;flex-shrink:0}
+.step .line{width:2px;flex:1;background:var(--line);margin:6px 0}
+.step:last-child .line{display:none}
+.step .body{padding-bottom:24px}
+.step .body h4{margin:6px 0 4px}
+.step .body p{font-size:14px;color:var(--ink-soft);margin:0}
+
+/* ---------- CHIPS ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{font-family:var(--mono);font-size:11px;padding:6px 12px;border-radius:20px;background:var(--cream);border:1px solid var(--line);color:var(--ink)}
+.chip.amber{background:#f6e6da;border-color:#e3c3a6;color:var(--brick)}
+.chip.moss{background:#e9efe2;border-color:#c4d4b6;color:var(--moss)}
+
+/* ---------- CALLOUT ---------- */
+.callout{border-top:3px solid var(--brick);background:#fff;border-radius:0 0 14px 14px;padding:18px 22px;margin:18px 0;box-shadow:var(--card-shadow)}
+.callout .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brick);font-weight:600;margin-bottom:6px}
+.callout p{margin:0;font-size:14px}
+.tip-box{border-top:3px solid var(--moss);background:#fff;border-radius:0 0 14px 14px;padding:18px 22px;margin:18px 0;box-shadow:var(--card-shadow)}
+.tip-box .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);font-weight:600;margin-bottom:6px}
+.tip-box p{margin:0;font-size:14px}
+
+/* ---------- CHECKLIST ---------- */
+.check li{position:relative;padding-left:30px;margin-bottom:10px;list-style:none}
+.check li::before{content:"✓";position:absolute;left:0;top:0;color:var(--moss);font-weight:700;background:none;width:auto;height:auto;transform:none;border-radius:0}
+.check{padding-left:0!important}
+
+/* ---------- EXERCISE ---------- */
+.exercise{background:linear-gradient(135deg,#fbf8f1,#f6efe4);border:1px dashed var(--amber);border-radius:16px;padding:22px 24px;margin:18px 0}
+.exercise .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.exercise ol{margin:0;padding-left:20px}
+.exercise ol li{margin-bottom:8px;font-size:14px}
+
+/* ---------- PROGRESS ---------- */
+#prog{position:fixed;top:0;left:0;height:3px;background:var(--amber);z-index:100;transition:width .1s}
+
+/* ---------- RESOURCES ---------- */
+.res-card{display:flex;gap:16px;align-items:flex-start;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.res-card .badge{font-family:var(--mono);font-size:10px;font-weight:600;padding:5px 9px;border-radius:8px;flex-shrink:0;letter-spacing:.05em}
+.badge.book{background:#f6e6da;color:var(--brick)}
+.badge.tool{background:#e9efe2;color:var(--moss)}
+.badge.vid{background:#e6e0f0;color:#6a5a9c}
+.res-card h4{margin:0 0 3px;font-size:15px}
+.res-card p{margin:0;font-size:13px;color:var(--ink-soft)}
+
+/* ---------- MOBILE ---------- */
+.menu-btn{display:none}
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav.side{position:fixed;left:-300px;width:280px;z-index:50;transition:left .25s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  nav.side.open{left:0}
+  .menu-btn{display:flex;position:fixed;top:16px;right:16px;z-index:60;background:var(--ink);color:var(--cream);border:none;width:46px;height:46px;border-radius:12px;font-size:20px;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--card-shadow)}
+  .content,.hero{padding-left:24px;padding-right:24px}
+  .hero{padding-top:64px}
+}
+.divider{height:1px;background:var(--line);margin:0 0 40px}
+.foot{border-top:1px solid var(--line);padding-top:32px;color:var(--ink-soft);font-size:13px}
+.foot .mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<button class="menu-btn" onclick="document.querySelector('nav.side').classList.toggle('open')">☰</button>
+
+<div class="wrap">
+  <!-- SIDEBAR -->
+  <nav class="side">
+    <div class="brand">Guia de Estudo</div>
+    <div class="brand-title">AI<br>Engineering</div>
+    <div class="nav-section">Fundamentos</div>
+    <a href="#intro"><span class="num">00</span><span>O que é AI Engineering</span></a>
+    <a href="#models"><span class="num">01</span><span>Foundation Models</span></a>
+    <a href="#arch"><span class="num">02</span><span>Arquitetura &amp; Transformers</span></a>
+    <a href="#sampling"><span class="num">03</span><span>Como o modelo gera texto</span></a>
+    <div class="nav-section">Construindo</div>
+    <a href="#eval"><span class="num">04</span><span>Avaliação (Evaluation)</span></a>
+    <a href="#selection"><span class="num">05</span><span>Escolha do Modelo</span></a>
+    <a href="#prompt"><span class="num">06</span><span>Prompt Engineering</span></a>
+    <a href="#rag"><span class="num">07</span><span>RAG</span></a>
+    <a href="#agents"><span class="num">08</span><span>Agentes (Agentic)</span></a>
+    <div class="nav-section">Avançado</div>
+    <a href="#finetune"><span class="num">09</span><span>Fine-Tuning</span></a>
+    <a href="#data"><span class="num">10</span><span>Dataset Engineering</span></a>
+    <a href="#inference"><span class="num">11</span><span>Otimização de Inferência</span></a>
+    <a href="#architecture"><span class="num">12</span><span>Arquitetura Completa</span></a>
+    <div class="nav-section">Sua jornada</div>
+    <a href="#roadmap"><span class="num">→</span><span>Roteiro passo a passo</span></a>
+    <a href="#resources"><span class="num">★</span><span>Livros &amp; Ferramentas</span></a>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <header class="hero">
+      <div class="eyebrow">Workshop · 25 Jun · 76 min speedrun</div>
+      <h1>Engenharia de <em>IA</em>, explicada de verdade</h1>
+      <p class="lead">Um resumo do livro <em>AI Engineering</em> de Chip Huyen — 800 páginas destiladas no que importa. Aqui está organizado do zero ao avançado, em português, com cada termo técnico explicado em linguagem simples.</p>
+      <div class="hero-meta">
+        <div><strong>13</strong>módulos</div>
+        <div><strong>40+</strong>termos técnicos</div>
+        <div><strong>0→100</strong>do básico ao avançado</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+    <!-- 00 INTRO -->
+    <section id="intro">
+      <div class="kicker"><span class="dot"></span>Módulo 00 · Fundamento</div>
+      <h2>O que é AI Engineering?</h2>
+      <p class="section-sub">A disciplina de engenharia que mais cresce hoje. Mas o que ela realmente significa?</p>
+
+      <p>AI Engineering é, no fundo, <strong>construir aplicações em cima de foundation models</strong> — aqueles modelos gigantes treinados por empresas como OpenAI e Google. A grande diferença em relação ao Machine Learning tradicional está aqui:</p>
+
+      <div class="bg-grid">
+        <div class="bad">
+          <span class="tag">ML tradicional</span>
+          <p>O engenheiro <strong>constrói o modelo do zero</strong>. Foco em treinar, coletar dados rotulados, desenhar arquiteturas.</p>
+        </div>
+        <div class="good">
+          <span class="tag">AI Engineering</span>
+          <p>Você <strong>aproveita modelos que já existem</strong> e os adapta. Foco menos em treinar, mais em adaptação.</p>
+        </div>
+      </div>
+
+      <p>Por que isso explodiu agora? Dois motivos simples: os modelos ficaram <strong>dramaticamente melhores</strong> resolvendo problemas reais, e ao mesmo tempo a <strong>barreira para construir com eles despencou</strong>. Essa tempestade perfeita criou uma das carreiras de engenharia mais quentes do momento.</p>
+
+      <h3>O conceito que destravou tudo: self-supervision</h3>
+      <p>Esses modelos aprendem por <span class="term">self-supervision<span class="tip"><b>Auto-supervisão.</b> Em vez de humanos rotularem cada exemplo manualmente, o modelo aprende prevendo partes da própria entrada (ex.: adivinhar a próxima palavra de uma frase). Isso resolveu o gargalo de rotulagem de dados que travava a IA havia anos.</span></span> — ou seja, aprendem prevendo pedaços da própria entrada, sem precisar de humanos rotulando cada dado. Foi isso que resolveu o velho gargalo da rotulagem manual.</p>
+
+      <div class="analogy">
+        <div class="lbl">Analogia</div>
+        <p>Imagine aprender um idioma cobrindo a última palavra de milhões de frases e tentando adivinhá-la. Com o tempo, você passa a "entender" a língua sem que ninguém te explique gramática. É assim que o modelo aprende sozinho.</p>
+      </div>
+
+      <p>Conforme esses modelos cresceram, evoluíram de simples <span class="term">modelos de linguagem<span class="tip"><b>Language Model.</b> Sistema que prevê a probabilidade da próxima palavra/token num texto.</span></span> para <span class="term">LLMs<span class="tip"><b>Large Language Models.</b> Modelos de linguagem muito grandes, treinados com enormes volumes de dados e poder computacional.</span></span> e depois para <span class="term">LMMs<span class="tip"><b>Large Multimodal Models.</b> Modelos que lidam com vários tipos de dado ao mesmo tempo: texto, imagem, vídeo.</span></span>, que lidam com texto, imagem e vídeo juntos. Hoje eles movem desde o GitHub Copilot até geradores de imagem e bots de atendimento.</p>
+    </section>
+
+    <!-- 01 FOUNDATION MODELS -->
+    <section id="models">
+      <div class="kicker"><span class="dot"></span>Módulo 01 · Fundamento</div>
+      <h2>Foundation Models</h2>
+      <p class="section-sub">O coração de tudo. Como são treinados e por que suas limitações importam pra você.</p>
+
+      <p>A regra de ouro: <strong>um modelo só sabe aquilo que viu no treino</strong>. Parece óbvio, mas tem consequências profundas. Se ele nunca viu exemplos de um idioma ou conceito, simplesmente não terá esse conhecimento.</p>
+
+      <h3>De onde vêm os dados (e os problemas)</h3>
+      <p>A maioria é treinada com dados raspados da web (<span class="term">web-crawled data<span class="tip"><b>Dados raspados da web.</b> Conteúdo coletado automaticamente da internet em massa. Traz junto: clickbait, desinformação, conteúdo tóxico e fake news.</span></span>), o que traz lixo embutido: clickbait, desinformação, conteúdo tóxico. Por isso usam filtros — no GPT-2, a OpenAI só usou links do Reddit com pelo menos 3 upvotes.</p>
+      <ul>
+        <li><strong>Viés de idioma:</strong> cerca de metade dos dados é em inglês. Idiomas com milhões de falantes ficam sub-representados — por isso modelos especializados (ex.: pt-BR) são cada vez mais importantes.</li>
+        <li><strong>Viés de domínio:</strong> os dados pendem fortemente para negócios, tecnologia, notícias e arte.</li>
+      </ul>
+
+      <div class="card">
+        <h4>Chinchilla Scaling Law</h4>
+        <p>Uma "receita" para calcular o tamanho ideal de modelo e de dados dado um orçamento de computação. A regra prática: o número de <span class="term">tokens<span class="tip"><b>Token.</b> A unidade básica que o modelo processa — pode ser uma palavra, parte de palavra ou caractere. "engenharia" pode virar 2-3 tokens.</span></span> de treino deve ser cerca de <strong>20× o tamanho do modelo</strong>. Um modelo de 3 bilhões de parâmetros precisa de ~60 bilhões de tokens.</p>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Dois gargalos no horizonte</div>
+        <p><strong>1. Dados:</strong> há receio de que esgotemos dados de alta qualidade da internet nos próximos anos. <strong>2. Energia:</strong> data centers já consomem 1-2% da eletricidade global.</p>
+      </div>
+
+      <h3>Post-training: tornando o modelo útil</h3>
+      <p>Um modelo recém-treinado é otimizado para <strong>completar texto</strong>, não para conversar — e pode produzir respostas erradas ou problemáticas. O post-training conserta isso em duas etapas:</p>
+
+      <div class="flow">
+        <div class="step">
+          <div class="marker"><div class="num">1</div><div class="line"></div></div>
+          <div class="body">
+            <h4>Supervised Fine-Tuning (SFT)</h4>
+            <p>Ensina o modelo a <strong>conversar</strong> em vez de só completar texto. Usa dados de instrução de alta qualidade mostrando que tipo de pedido o modelo deve atender e como responder.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="marker"><div class="num">2</div></div>
+          <div class="body">
+            <h4>Preference Fine-Tuning (RLHF / DPO)</h4>
+            <p>Alinha o modelo aos <strong>valores humanos</strong>. O <span class="term">RLHF<span class="tip"><b>Reinforcement Learning from Human Feedback.</b> Treina-se um "modelo de recompensa" que pontua respostas conforme preferências humanas, e o modelo principal é otimizado para maximizar essa pontuação.</span></span> treina um modelo de recompensa baseado em preferências humanas. Métodos mais novos como <span class="term">DPO<span class="tip"><b>Direct Preference Optimization.</b> Alternativa mais simples ao RLHF, que dispensa a etapa de aprendizado por reforço.</span></span> vêm ganhando espaço.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 ARCHITECTURE -->
+    <section id="arch">
+      <div class="kicker"><span class="dot"></span>Módulo 02 · Fundamento</div>
+      <h2>Arquitetura &amp; Transformers</h2>
+      <p class="section-sub">Por que o "Transformer" foi uma revolução — explicado com uma analogia de livro.</p>
+
+      <p>Quase todos os foundation models usam a arquitetura <span class="term">transformer<span class="tip"><b>Transformer.</b> Arquitetura de rede neural baseada no mecanismo de atenção. É a base de praticamente todos os LLMs modernos.</span></span>, baseada no <strong>mecanismo de atenção</strong>. Para entender por que foi revolucionário, veja o que existia antes.</p>
+
+      <h3>O problema dos modelos antigos (RNN)</h3>
+      <p>Os modelos sequência-a-sequência usavam <span class="term">RNNs<span class="tip"><b>Recurrent Neural Networks.</b> Redes que processam texto token por token, em sequência. Tinham dois gargalos sérios.</span></span> com um <strong>encoder</strong> (processa a entrada) e um <strong>decoder</strong> (gera a saída). Dois problemas:</p>
+      <ul>
+        <li>O decoder só tinha acesso a um <strong>resumo comprimido</strong> de toda a entrada.</li>
+        <li>Tudo era processado <strong>sequencialmente</strong>, token por token → lento para textos longos.</li>
+      </ul>
+
+      <div class="analogy">
+        <div class="lbl">Analogia</div>
+        <p>O modelo antigo é como responder perguntas detalhadas sobre um livro tendo só um resumo curtinho dele. A atenção (transformer) é como poder <strong>consultar qualquer página do livro</strong> na hora de responder.</p>
+      </div>
+
+      <h3>Como a atenção funciona: Q, K, V</h3>
+      <p>O mecanismo de atenção usa três tipos de vetores. Pense numa busca de biblioteca:</p>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">Query (Q)</div><h4>O que procuro</h4><p>Representa a informação que o modelo está buscando agora.</p></div>
+        <div class="mini"><div class="ico">Key (K)</div><h4>O índice</h4><p>Como os "rótulos" dos tokens anteriores — ajudam a localizar o que é relevante.</p></div>
+        <div class="mini"><div class="ico">Value (V)</div><h4>O conteúdo</h4><p>O conteúdo real dos tokens anteriores.</p></div>
+        <div class="mini"><div class="ico">Resultado</div><h4>A combinação</h4><p>Alta similaridade entre Q e K → aquele token (seu V) influencia muito a saída.</p></div>
+      </div>
+
+      <p>É por isso que <strong>janelas de contexto maiores são caras</strong>: mais tokens significam mais vetores K e V para computar e armazenar. A atenção é quase sempre <span class="term">multi-head<span class="tip"><b>Multi-head attention.</b> Várias "cabeças" de atenção em paralelo, cada uma focando em aspectos diferentes. O Llama 2 7B tem 32 cabeças.</span></span> — várias cabeças focando em coisas diferentes ao mesmo tempo.</p>
+
+      <h3>Inferência em dois passos</h3>
+      <div class="flow">
+        <div class="step">
+          <div class="marker"><div class="num">1</div><div class="line"></div></div>
+          <div class="body"><h4>Prefill</h4><p>Processa todos os tokens de entrada <strong>em paralelo</strong> para criar o estado intermediário. Rápido.</p></div>
+        </div>
+        <div class="step">
+          <div class="marker"><div class="num">2</div></div>
+          <div class="body"><h4>Decode</h4><p>Gera <strong>um token por vez</strong>. É a parte sequencial e mais lenta.</p></div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <div class="lbl">Dica de estudo</div>
+        <p>Para entender atenção e transformers visualmente, o canal <strong>StatQuest</strong> no YouTube tem uma explicação excelente. Foi assim que o autor do workshop aprendeu.</p>
+      </div>
+    </section>
+
+    <!-- 03 SAMPLING -->
+    <section id="sampling">
+      <div class="kicker"><span class="dot"></span>Módulo 03 · Fundamento</div>
+      <h2>Como o modelo gera texto</h2>
+      <p class="section-sub">Por que o ChatGPT responde diferente cada vez? A resposta está na amostragem.</p>
+
+      <p>Um detalhe que muda tudo: <strong>o modelo não produz uma resposta única e definitiva</strong>. Ele gera <em>probabilidades</em> para vários tokens possíveis. Como escolhemos dentre essas probabilidades muda drasticamente a resposta.</p>
+
+      <div class="t-wrap">
+        <table>
+          <thead><tr><th>Técnica</th><th>O que faz</th><th>Quando usar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Greedy sampling</strong></td><td>Sempre escolhe o token mais provável</td><td>Gera texto repetitivo e previsível — raramente ideal</td></tr>
+            <tr><td><strong>Temperature</strong></td><td>Controla a criatividade. Alta (0.7–1) = criativo; baixa (≈0) = determinístico</td><td>Suba para textos criativos, abaixe para respostas focadas</td></tr>
+            <tr><td><strong>Top-k</strong></td><td>Limita a escolha aos k tokens mais prováveis (50–500)</td><td>Controlar diversidade da resposta</td></tr>
+            <tr><td><strong>Top-p</strong></td><td>Pega o menor conjunto de tokens cuja soma de probabilidade passa de p (ex.: 0.9 = 90%)</td><td>Alternativa popular ao top-k</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Por que isso explica as "manias" da IA</div>
+        <p>Essa natureza probabilística explica comportamentos como <strong>inconsistência</strong> (muda a resposta com mudanças mínimas na entrada) e <span class="term">alucinações<span class="tip"><b>Hallucination.</b> Quando o modelo afirma com confiança algo que está errado ou inventado.</span></span> — quando o modelo afirma com confiança algo incorreto.</p>
+      </div>
+    </section>
+
+    <!-- 04 EVALUATION -->
+    <section id="eval">
+      <div class="kicker"><span class="dot"></span>Módulo 04 · Construindo</div>
+      <h2>Avaliação (Evaluation)</h2>
+      <p class="section-sub">O aspecto mais crucial e mais subestimado. Em muitos projetos, consome a maior parte do esforço.</p>
+
+      <p>Avaliar sistemas de IA é <strong>muito mais difícil</strong> do que ML tradicional. Por quê?</p>
+      <ul>
+        <li>As tarefas são <strong>abertas</strong>: "escreva um poema sobre resiliência" tem infinitas respostas válidas.</li>
+        <li>Modelos são <span class="term">caixas-pretas<span class="tip"><b>Black box.</b> Você só consegue avaliar observando as saídas, sem entender o funcionamento interno.</span></span> — você só vê as saídas.</li>
+        <li><span class="term">Benchmarks<span class="tip"><b>Benchmark.</b> Teste padronizado para medir desempenho de modelos. Problema: saturam rápido — o que era difícil ontem fica fácil hoje.</span></span> públicos saturam rápido.</li>
+      </ul>
+
+      <h3>Métricas de treino: entropia e perplexidade</h3>
+      <p>A maioria dos modelos é treinada com <span class="term">cross-entropy<span class="tip"><b>Entropia cruzada.</b> Mede o quão bem o modelo prevê o próximo token. Quanto menor, melhor o modelo aprendeu a distribuição dos dados.</span></span> ou sua prima, a <span class="term">perplexidade<span class="tip"><b>Perplexity.</b> É a exponencial da cross-entropy. Mede a "incerteza" do modelo ao prever o próximo token. Menor = mais confiante.</span></span>. Ambas medem o quão bem o modelo prevê o próximo token.</p>
+      <div class="analogy">
+        <div class="lbl">Intuição</div>
+        <p>Se você consegue prever perfeitamente o que vou dizer, então o que eu disser não carrega informação nova. Entropia alta = linguagem mais imprevisível e densa de informação.</p>
+      </div>
+
+      <h3>Formas de comparar saídas com uma referência</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">Exato</div><h4>Exact match</h4><p>Binário. Funciona para perguntas com resposta definitiva.</p></div>
+        <div class="mini"><div class="ico">Léxico</div><h4>Lexical similarity</h4><p>Sobreposição de tokens (BLEU, ROUGE, edit distance). Mais palavras iguais ≠ resposta melhor.</p></div>
+        <div class="mini"><div class="ico">Semântico</div><h4>Semantic similarity</h4><p>Compara o <em>significado</em> via <span class="term">embeddings<span class="tip"><b>Embedding.</b> Representação numérica (vetor) de um texto que captura seu significado. Textos parecidos têm vetores próximos.</span></span> e cosine similarity. Não precisa de referência exata.</p></div>
+        <div class="mini"><div class="ico">Juiz IA</div><h4>AI-as-a-judge</h4><p>Usar outra IA para julgar. Rápido, barato, correlaciona bem com humanos.</p></div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Cuidado: vieses do juiz IA</div>
+        <p><strong>Self-bias</strong> (prefere respostas do próprio modelo), <strong>position bias</strong> (prefere a primeira resposta) e <strong>verbosity bias</strong> (prefere respostas mais longas). Mitigue randomizando a ordem das respostas.</p>
+      </div>
+
+      <div class="tip-box">
+        <div class="lbl">Regra de ouro</div>
+        <p>A métrica mestre é a <strong>functional correctness</strong> (correção funcional): o sistema cumpriu a tarefa? Se pedi para reservar um restaurante, ele reservou o certo? E sempre <strong>amarre métricas de avaliação a métricas de negócio</strong> — 90% de consistência factual pode significar automatizar 50% do atendimento.</p>
+      </div>
+    </section>
+
+    <!-- 05 MODEL SELECTION -->
+    <section id="selection">
+      <div class="kicker"><span class="dot"></span>Módulo 05 · Construindo</div>
+      <h2>Escolha do Modelo</h2>
+      <p class="section-sub">Hoje o desafio não é criar modelos, é escolher o certo entre tantos disponíveis.</p>
+
+      <h3>Quatro critérios para avaliar um modelo</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">01</div><h4>Capacidade no domínio</h4><p>Entende o seu domínio específico? (ex.: termos jurídicos)</p></div>
+        <div class="mini"><div class="ico">02</div><h4>Capacidade geral</h4><p>Respostas coerentes, fiéis, factualmente consistentes?</p></div>
+        <div class="mini"><div class="ico">03</div><h4>Seguir instruções</h4><p>Respeita o formato e a estrutura que você pediu?</p></div>
+        <div class="mini"><div class="ico">04</div><h4>Custo &amp; latência</h4><p>Quão caro é rodar e quão rápido responde?</p></div>
+      </div>
+
+      <h3>Atributos rígidos vs. flexíveis</h3>
+      <div class="bg-grid">
+        <div class="bad">
+          <span class="tag">Hard attributes</span>
+          <p>Impossíveis ou impraticáveis de mudar: licença, dados de treino, tamanho do modelo, requisitos de privacidade. Eliminam opções de cara.</p>
+        </div>
+        <div class="good">
+          <span class="tag">Soft attributes</span>
+          <p>Melhoráveis com adaptação: acurácia, toxicidade, consistência factual. Dá pra trabalhar via prompt ou fine-tuning.</p>
+        </div>
+      </div>
+
+      <h3>API comercial vs. hospedar você mesmo</h3>
+      <p>Primeiro, os termos de "aberto":</p>
+      <ul>
+        <li><span class="term">Open weight<span class="tip"><b>Open weight.</b> Modelo cujos pesos você pode baixar, mas os dados de treino são fechados. A maioria dos "open source" é, na verdade, open weight.</span></span>: pesos abertos, dados de treino fechados.</li>
+        <li><span class="term">Open model<span class="tip"><b>Open model.</b> Pesos E dados de treino abertos. Permite re-treinar do zero com modificações.</span></span>: pesos e dados abertos.</li>
+      </ul>
+
+      <div class="t-wrap">
+        <table>
+          <thead><tr><th>Fator</th><th>API comercial</th><th>Hospedar você mesmo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Privacidade</strong></td><td>Dados saem da empresa</td><td>Dados ficam internos ✓</td></tr>
+            <tr><td><strong>Facilidade</strong></td><td>Fácil começar e escalar ✓</td><td>Precisa montar infra</td></tr>
+            <tr><td><strong>Custo (uso pesado)</strong></td><td>Pode ficar caro</td><td>Mais previsível</td></tr>
+            <tr><td><strong>Flexibilidade</strong></td><td>Limitada à funcionalidade do provedor</td><td>Controle total ✓</td></tr>
+            <tr><td><strong>Recursos prontos</strong></td><td>Function calling, guardrails ✓</td><td>Você implementa</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip-box">
+        <div class="lbl">Dica de arquitetura</div>
+        <p>Projete sua aplicação com uma <strong>API interna padronizada</strong>, para conseguir trocar de modelo facilmente se precisar. É um seguro contra o provedor mudar termos, sair do mercado ou ser banido na sua região.</p>
+      </div>
+    </section>
+
+    <!-- 06 PROMPT ENGINEERING -->
+    <section id="prompt">
+      <div class="kicker"><span class="dot"></span>Módulo 06 · Construindo</div>
+      <h2>Prompt Engineering</h2>
+      <p class="section-sub">A técnica mais acessível — mas não se engane achando que é simples.</p>
+
+      <p>Prompt engineering é criar instruções que guiam o modelo ao resultado desejado. É a forma mais fácil de adaptação porque <strong>não muda os pesos do modelo</strong> — você só diz o que quer. Mas exige o mesmo rigor experimental de qualquer tarefa de ML.</p>
+
+      <h3>Anatomia de um prompt</h3>
+      <div class="prompt-card">
+        <div class="prompt-bar"><div class="d r"></div><div class="d y"></div><div class="d g"></div><span>prompt.txt</span></div>
+        <div class="prompt-body">
+<span class="c"># 1. Descrição da tarefa (papel + formato)</span><br>
+<span class="k">Você é um assistente médico.</span> Analise os sintomas<br>
+e liste possíveis condições em ordem de probabilidade.<br><br>
+<span class="c"># 2. Exemplos (shots)</span><br>
+<span class="g">Sintoma: febre + tosse → Condição: gripe...</span><br><br>
+<span class="c"># 3. Tarefa concreta</span><br>
+Sintomas do paciente: dor de cabeça e náusea.
+        </div>
+      </div>
+
+      <p>Cada exemplo no prompt é chamado de <strong>shot</strong>. Daí os termos <span class="term">zero-shot<span class="tip"><b>Zero-shot.</b> Nenhum exemplo no prompt — só a instrução.</span></span>, <span class="term">one-shot<span class="tip"><b>One-shot.</b> Um exemplo no prompt.</span></span> e <span class="term">few-shot<span class="tip"><b>Few-shot.</b> Poucos exemplos no prompt. Geralmente melhora muito o resultado. Isso se chama in-context learning.</span></span>. Ensinar o modelo via exemplos no prompt é o <span class="term">in-context learning<span class="tip"><b>In-context learning.</b> O modelo "aprende" a tarefa a partir dos exemplos dentro do próprio prompt, sem mudar os pesos.</span></span>.</p>
+
+      <h3>System prompt vs. User prompt</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">System</div><h4>System prompt</h4><p>Define papel, objetivos e restrições. Criado pelo desenvolvedor da aplicação.</p></div>
+        <div class="mini"><div class="ico">User</div><h4>User prompt</h4><p>A tarefa ou pergunta específica do usuário final.</p></div>
+      </div>
+      <div class="callout">
+        <div class="lbl">Atenção ao chat template</div>
+        <p>System e user prompts são combinados via um <strong>template</strong> que varia entre modelos. Usar o template errado — até uma quebra de linha extra — causa <strong>falhas silenciosas</strong>. Modelos entendem melhor instruções no <strong>começo ou fim</strong> do prompt, não no meio.</p>
+      </div>
+
+      <h3>7 estratégias que funcionam</h3>
+      <div class="flow">
+        <div class="step"><div class="marker"><div class="num">1</div><div class="line"></div></div><div class="body"><h4>Instruções claras e explícitas</h4><p>Defina casos de borda. O que fazer se não souber a resposta?</p></div></div>
+        <div class="step"><div class="marker"><div class="num">2</div><div class="line"></div></div><div class="body"><h4>Adote uma persona</h4><p>"Responda como um pediatra experiente" muda estilo e foco.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">3</div><div class="line"></div></div><div class="body"><h4>Forneça exemplos</h4><p>Few-shot direciona drasticamente o estilo da resposta.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">4</div><div class="line"></div></div><div class="body"><h4>Especifique o formato</h4><p>JSON, Markdown, "sem preâmbulos". Seja explícito.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">5</div><div class="line"></div></div><div class="body"><h4>Quebre tarefas complexas</h4><p>Subtarefas facilitam debug e até barateiam (modelo menor nos passos simples).</p></div></div>
+        <div class="step"><div class="marker"><div class="num">6</div><div class="line"></div></div><div class="body"><h4>Dê tempo para "pensar"</h4><p><span class="term">Chain-of-thought<span class="tip"><b>Chain-of-thought (CoT).</b> Pedir "pense passo a passo". Melhora muito o raciocínio, mas aumenta latência e custo de tokens.</span></span>: "pense passo a passo". Também self-critique.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">7</div></div><div class="body"><h4>Itere sistematicamente</h4><p>Versione prompts, use experiment tracking, guarde prompts em arquivos de config (não no código).</p></div></div>
+      </div>
+
+      <h3>Ataques de prompt</h3>
+      <div class="chips">
+        <span class="chip amber">Prompt extraction</span>
+        <span class="chip amber">Jailbreaking / injection</span>
+        <span class="chip amber">Information leakage</span>
+      </div>
+      <p>Defesas: <span class="term">red teaming<span class="tip"><b>Red teaming.</b> Testar a própria aplicação como um atacante faria, para achar fraquezas antes que alguém as explore.</span></span>, detecção de anomalias, <span class="term">guardrails<span class="tip"><b>Guardrails.</b> "Cercas de proteção" na entrada e saída do modelo, bloqueando dados sensíveis, conteúdo tóxico ou ações não autorizadas.</span></span> na entrada e saída, e exigir aprovação humana para ações de alto impacto.</p>
+
+      <div class="exercise">
+        <div class="lbl">⚑ Exercício prático</div>
+        <ol>
+          <li>Pegue uma tarefa real do seu dia (ex.: resumir uma ata de reunião).</li>
+          <li>Escreva 3 versões do prompt: zero-shot, few-shot, e com chain-of-thought.</li>
+          <li>Rode as três e compare. Anote qual formato o modelo respeitou melhor.</li>
+          <li>Mova o prompt vencedor para um arquivo <code>.config</code> separado do código.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 07 RAG -->
+    <section id="rag">
+      <div class="kicker"><span class="dot"></span>Módulo 07 · Construindo</div>
+      <h2>RAG</h2>
+      <p class="section-sub">Dando ao modelo acesso a informação que ele não viu no treino.</p>
+
+      <p><span class="term">RAG<span class="tip"><b>Retrieval-Augmented Generation.</b> Técnica que melhora a geração buscando informação relevante de fontes externas (banco de dados, chats antigos, internet) e injetando no contexto.</span></span> = Retrieval-Augmented Generation. Em português: geração aumentada por recuperação. A ideia é <strong>montar um contexto sob medida para cada pergunta</strong>, conectando o modelo a informações que ele não tinha.</p>
+
+      <div class="analogy">
+        <div class="lbl">Analogia</div>
+        <p>É como dar ao modelo uma "cola" personalizada antes de cada prova. Ele continua o mesmo, mas agora tem acesso ao material certo na hora certa.</p>
+      </div>
+
+      <h3>Dois componentes</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">Retriever</div><h4>O buscador</h4><p>Busca a informação relevante na memória externa.</p></div>
+        <div class="mini"><div class="ico">Generator</div><h4>O gerador</h4><p>O foundation model que produz a resposta com base no que foi recuperado.</p></div>
+      </div>
+
+      <h3>Como o retriever busca</h3>
+      <div class="t-wrap">
+        <table>
+          <thead><tr><th>Abordagem</th><th>Como funciona</th><th>Trade-off</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Term-based (léxico)</strong></td><td>Busca por palavras-chave. Funciona com Elasticsearch</td><td>Rápido, mas perde nuance de significado</td></tr>
+            <tr><td><strong>Embedding-based</strong></td><td>Busca por <em>significado</em> via vetores num <span class="term">vector database<span class="tip"><b>Banco de dados vetorial.</b> Armazena embeddings e busca os mais "próximos" de uma consulta. Ex.: Pinecone, Weaviate, Qdrant.</span></span></td><td>Mais poderoso, porém mais lento e caro</td></tr>
+            <tr><td><strong>Híbrido</strong></td><td>Term-based filtra candidatos, depois KNN refina</td><td>Melhor dos dois mundos (produção)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Chunking: quebrando documentos</h3>
+      <p>Documentos viram <span class="term">chunks<span class="tip"><b>Chunk.</b> Pedaço de um documento. Documentos grandes são divididos em chunks menores para caber na janela de contexto do modelo.</span></span> (pedaços) para caber na janela de contexto. Chunks menores = mais diversidade mas risco de perder contexto. <strong>Não existe tamanho universal</strong> — é experimentação.</p>
+
+      <div class="chips">
+        <span class="chip">Overlap entre chunks</span>
+        <span class="chip">Query rewriting</span>
+        <span class="chip">Re-ranking por recência</span>
+        <span class="chip">Augmentação com metadados</span>
+      </div>
+      <p>Técnicas de melhoria: <strong>query rewriting</strong> (ex.: "qual a população dela?" → "qual a população de Paris?"), <strong>re-ranking</strong> (reordenar dando peso a dados mais novos) e <strong>augmentação</strong> dos chunks com metadados. E sim — RAG funciona também com imagens (multimodal) e dados tabulares (via text-to-SQL).</p>
+    </section>
+
+    <!-- 08 AGENTS -->
+    <section id="agents">
+      <div class="kicker"><span class="dot"></span>Módulo 08 · Construindo</div>
+      <h2>Agentes (Agentic Pattern)</h2>
+      <p class="section-sub">Indo além da busca passiva: o modelo age sobre o ambiente. Campo experimental e em rápida evolução.</p>
+
+      <p>Um <span class="term">agente<span class="tip"><b>Agent.</b> Qualquer coisa que percebe seu ambiente e age sobre ele. Para IA: observa, decide, age e aprende com os resultados.</span></span> é algo que <strong>percebe o ambiente e age sobre ele</strong>. O ambiente depende do caso de uso: para um agente de jogos, é o jogo; para um de web scraping, é a internet.</p>
+
+      <p>O que dá poder a um agente são suas <strong>ferramentas (tools)</strong>. O ChatGPT é um agente: busca na web, executa Python, gera imagens.</p>
+
+      <h3>Categorias de ferramentas</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">Conhecimento</div><h4>Augmentação</h4><p>RAG, busca na web, executores SQL, leitura de APIs e e-mails.</p></div>
+        <div class="mini"><div class="ico">Capacidade</div><h4>Extensão</h4><p>Calculadoras (IA erra em matemática!), conversores, interpretadores de código.</p></div>
+        <div class="mini"><div class="ico">Escrita</div><h4>Write actions</h4><p>Enviar e-mail, fazer pedidos. Exige protocolos de segurança fortes.</p></div>
+      </div>
+
+      <h3>Planejamento e execução</h3>
+      <div class="callout">
+        <div class="lbl">Regra-chave</div>
+        <p><strong>Desacople o planejamento da execução.</strong> Primeiro o agente gera um plano → valide o plano → só então execute. Isso evita chamadas de API desnecessárias e facilita o debug. Para tarefas sensíveis, coloque um <strong>humano no loop</strong> revisando o plano.</p>
+      </div>
+
+      <p>Agentes exigem modelos mais fortes porque executam <strong>múltiplos passos</strong>, e os erros se <strong>acumulam</strong> a cada passo (compounding errors). As apostas são mais altas porque eles têm acesso a ferramentas poderosas.</p>
+
+      <h3>Memória do agente</h3>
+      <div class="flow">
+        <div class="step"><div class="marker"><div class="num">1</div><div class="line"></div></div><div class="body"><h4>Conhecimento interno</h4><p>O que está embutido no modelo via treino.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">2</div><div class="line"></div></div><div class="body"><h4>Janela de contexto (curto prazo)</h4><p>Informação imediata da sessão atual.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">3</div></div><div class="body"><h4>Fontes externas / RAG (longo prazo)</h4><p>Persiste informação entre sessões, além do limite do contexto.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 09 FINE-TUNING -->
+    <section id="finetune">
+      <div class="kicker"><span class="dot"></span>Módulo 09 · Avançado</div>
+      <h2>Fine-Tuning</h2>
+      <p class="section-sub">Adaptar o modelo ajustando seus pesos. Mais poderoso, mais caro, mais expertise.</p>
+
+      <p><span class="term">Fine-tuning<span class="tip"><b>Ajuste fino.</b> Treinar mais um modelo já existente, mudando seus pesos, para especializá-lo numa tarefa. Diferente de prompt/RAG, que não tocam os pesos.</span></span> melhora o modelo de duas formas: capacidades de domínio (ex.: código, medicina) e seguir instruções (ex.: formato de saída específico).</p>
+
+      <h3>RAG ou Fine-tuning? A decisão</h3>
+      <div class="bg-grid">
+        <div class="good">
+          <span class="tag">Use RAG quando...</span>
+          <p>O problema é <strong>falta de informação</strong>: dados privados da empresa, eventos recentes. O modelo não <em>sabe</em> algo.</p>
+        </div>
+        <div class="bad">
+          <span class="tag">Use Fine-tuning quando...</span>
+          <p>O problema é <strong>comportamento</strong>: saída no formato errado, ou correta mas irrelevante. O modelo não <em>age</em> como você quer.</p>
+        </div>
+      </div>
+      <div class="tip-box">
+        <div class="lbl">Ordem recomendada</div>
+        <p>Tem os dois problemas? <strong>Comece com RAG</strong> (é mais fácil). Combinar RAG + fine-tuning costuma dar o maior ganho de performance.</p>
+      </div>
+
+      <h3>Reduzindo o custo de memória</h3>
+      <p>Memória é o grande gargalo. Técnicas-chave:</p>
+      <ul>
+        <li><span class="term">Quantization<span class="tip"><b>Quantização.</b> Reduzir os bits por parâmetro. De 32 bits para 16 bits corta a memória pela metade. Inferência roda bem com 16, 8 ou até 4 bits.</span></span>: menos bits por parâmetro (32→16 bits = metade da memória).</li>
+        <li><strong>Gradient checkpointing</strong>: recalcula ativações em vez de armazená-las.</li>
+        <li><span class="term">LoRA<span class="tip"><b>Low-Rank Adaptation.</b> Método de PEFT. Decompõe matrizes de peso em matrizes menores e só atualiza essas. Pode ser fundido de volta sem penalidade de latência na inferência.</span></span>: decompõe matrizes de peso em matrizes menores e só treina essas.</li>
+      </ul>
+
+      <div class="card">
+        <h4>PEFT — Parameter-Efficient Fine-Tuning</h4>
+        <p><span class="term">PEFT<span class="tip"><b>Parameter-Efficient Fine-Tuning.</b> Família de técnicas (a mais popular é LoRA) que insere poucos parâmetros treináveis em pontos estratégicos. Funciona com centenas de exemplos, não milhões.</span></span> insere poucos parâmetros treináveis em locais estratégicos. Vantagem dupla: <strong>eficiente em parâmetros e em amostras</strong> — funciona com poucos milhares de exemplos, contra milhões do full fine-tuning. <strong>Para iniciantes: comece com LoRA antes de tentar full fine-tuning.</strong></p>
+      </div>
+
+      <h3>Hiperparâmetros que mais importam</h3>
+      <div class="t-wrap">
+        <table>
+          <thead><tr><th>Hiperparâmetro</th><th>O que observar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Learning rate</strong></td><td>Curva de loss instável = alto demais. Cai devagar = baixo demais. Comece maior, diminua.</td></tr>
+            <tr><td><strong>Batch size</strong></td><td>Maior = mais rápido mas mais memória. Pequeno = treino instável.</td></tr>
+            <tr><td><strong>Épocas</strong></td><td>Datasets pequenos precisam de mais épocas (4-10). Milhões de exemplos: 1-2 bastam.</td></tr>
+            <tr><td><strong>Prompt loss weight</strong></td><td>Quanto o prompt contribui para o loss vs. a resposta. Padrão: ~10%.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 10 DATASET -->
+    <section id="data">
+      <div class="kicker"><span class="dot"></span>Módulo 10 · Avançado</div>
+      <h2>Dataset Engineering</h2>
+      <p class="section-sub">Garbage in, garbage out. Aqui mora a sua maior vantagem competitiva.</p>
+
+      <p>Estamos vendo uma virada do <strong>model-centric</strong> (melhorar o modelo) para o <strong>data-centric</strong> (melhorar os dados). Para quem adapta modelos em vez de construí-los, a abordagem centrada em dados oferece a maior vantagem.</p>
+
+      <h3>O que torna um dado "de alta qualidade"</h3>
+      <ul class="check">
+        <li><strong>Relevância</strong> — exemplos relevantes à sua tarefa-alvo</li>
+        <li><strong>Consistência</strong> — anotações consistentes entre exemplos e anotadores</li>
+        <li><strong>Cobertura</strong> — abrange toda a gama de problemas que você quer resolver (diversidade)</li>
+        <li><strong>Unicidade</strong> — mínimo de duplicatas</li>
+        <li><strong>Conformidade</strong> — segue políticas internas e externas</li>
+        <li><strong>Formato correto</strong> — adere à estrutura esperada</li>
+      </ul>
+
+      <div class="tip-box">
+        <div class="lbl">Quanto dado eu preciso?</div>
+        <p>Comece com <strong>~50 exemplos bem feitos</strong> para ver se o fine-tuning ajuda. Se melhorar claramente, mais dados ajudarão. Se 50 não fizerem diferença, um dataset maior raramente resolve — investigue hiperparâmetros e qualidade primeiro.</p>
+      </div>
+
+      <h3>De onde tirar mais dados</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">Melhor fonte</div><h4>Interação de usuários</h4><p>Dados proprietários do seu produto = vantagem competitiva real.</p></div>
+        <div class="mini"><div class="ico">Públicos</div><h4>Datasets prontos</h4><p>Verifique qualidade e licença sempre.</p></div>
+        <div class="mini"><div class="ico">Augmentação</div><h4>Data augmentation</h4><p>Novos exemplos derivados de dados reais (ex.: espelhar imagem).</p></div>
+        <div class="mini"><div class="ico">Síntese</div><h4>Data synthesis</h4><p>Dados artificiais do zero. Ótimo para privacidade.</p></div>
+      </div>
+      <p>A diferença: <strong>augmentação</strong> deriva de dados reais; <strong>síntese</strong> cria do zero.</p>
+    </section>
+
+    <!-- 11 INFERENCE -->
+    <section id="inference">
+      <div class="kicker"><span class="dot"></span>Módulo 11 · Avançado</div>
+      <h2>Otimização de Inferência</h2>
+      <p class="section-sub">No fim, a utilidade real de um modelo se resume a: quanto custa rodar e quão rápido responde.</p>
+
+      <h3>Dois tipos de gargalo</h3>
+      <div class="bg-grid">
+        <div class="bad">
+          <span class="tag">Compute-bound</span>
+          <p>Limitado pelo <strong>poder de processamento</strong>. Ex.: geração de imagem. Solução: chips mais potentes ou distribuir o trabalho.</p>
+        </div>
+        <div class="good">
+          <span class="tag">Memory bandwidth-bound</span>
+          <p>Limitado pela <strong>velocidade de mover dados</strong> entre memória e processador. Inferência de LLM costuma ser assim. Solução: chips com mais largura de banda.</p>
+        </div>
+      </div>
+
+      <h3>Métricas-chave</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">TTFT</div><h4>Time To First Token</h4><p>Quão rápido o primeiro token aparece após a pergunta.</p></div>
+        <div class="mini"><div class="ico">TPOT</div><h4>Time Per Output Token</h4><p>Quanto tempo para gerar cada token seguinte.</p></div>
+        <div class="mini"><div class="ico">Throughput</div><h4>Vazão</h4><p>Tokens por segundo em todas as requisições. Maior = mais barato.</p></div>
+        <div class="mini"><div class="ico">Trade-off</div><h4>Latência × Throughput</h4><p>Batching melhora throughput mas pode aumentar latência individual.</p></div>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-soft)">Latência total ≈ TTFT + (TPOT × número de tokens). Olhe <strong>percentis</strong>, não médias.</p>
+
+      <h3>Otimizações no modelo</h3>
+      <div class="chips">
+        <span class="chip amber">Quantization (a mais popular)</span>
+        <span class="chip">Pruning</span>
+        <span class="chip">Distillation</span>
+        <span class="chip">Speculative decoding</span>
+      </div>
+      <div class="analogy">
+        <div class="lbl">Speculative decoding</div>
+        <p>Um modelo rápido e fraco rascunha tokens candidatos; o modelo forte só revisa e aprova. Como um assistente que redige e um gerente que dá o OK rapidinho.</p>
+      </div>
+
+      <h3>Otimizações no serviço</h3>
+      <ul>
+        <li><strong>Continuous batching</strong>: melhor experiência — devolve respostas assim que ficam prontas e adiciona novas requisições para manter o lote cheio.</li>
+        <li><strong>Prompt caching</strong>: evita reprocessar prompts repetidos (system prompts, documentos de referência).</li>
+        <li><strong>Decoupled prefill &amp; decode</strong>: separa as duas fases para evitar competição por recursos.</li>
+        <li><strong>Parallelism</strong>: replica (cópias para throughput), tensor, pipeline, context.</li>
+      </ul>
+      <div class="tip-box">
+        <div class="lbl">As 4 técnicas de maior impacto</div>
+        <p>Para a maioria dos casos: <strong>quantization</strong>, <strong>tensor parallelism</strong>, <strong>replica parallelism</strong> e <strong>otimização do mecanismo de atenção</strong>.</p>
+      </div>
+    </section>
+
+    <!-- 12 ARCHITECTURE -->
+    <section id="architecture">
+      <div class="kicker"><span class="dot"></span>Módulo 12 · Avançado</div>
+      <h2>Arquitetura Completa</h2>
+      <p class="section-sub">Como tudo se encaixa — e como o feedback do usuário cria um ciclo virtuoso.</p>
+
+      <p>A arquitetura evolui em estágios. Comece simples e adicione complexidade só quando ela resolver um problema real.</p>
+
+      <div class="flow">
+        <div class="step"><div class="marker"><div class="num">1</div><div class="line"></div></div><div class="body"><h4>Loop básico</h4><p>Recebe query → envia ao modelo → devolve resposta. Sem firulas.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">2</div><div class="line"></div></div><div class="body"><h4>Construção de contexto</h4><p>Adicione RAG, agentes, upload de documentos. É o "feature engineering" dos foundation models.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">3</div><div class="line"></div></div><div class="body"><h4>Guardrails</h4><p>Entrada (PII, prompt injection) e saída (qualidade, toxicidade, formato).</p></div></div>
+        <div class="step"><div class="marker"><div class="num">4</div><div class="line"></div></div><div class="body"><h4>Roteamento &amp; gateway</h4><p>Um <span class="term">intent classifier<span class="tip"><b>Classificador de intenção.</b> Prevê o que o usuário quer fazer e direciona a query ao modelo/pipeline certo. Deve ser rápido e barato.</span></span> roteia queries; o gateway unifica APIs e trata fallbacks.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">5</div><div class="line"></div></div><div class="body"><h4>Caching</h4><p>KV cache, prompt cache. Política de evicção (LRU/LFU) conforme escala.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">6</div></div><div class="body"><h4>Write actions</h4><p>Enviar e-mails, pedidos, transferências. Poder máximo, risco máximo — exige aprovação humana e salvaguardas.</p></div></div>
+      </div>
+
+      <h3>Monitoring vs. Observability</h3>
+      <div class="bg-grid">
+        <div class="bad">
+          <span class="tag">Monitoring</span>
+          <p>Detecta <strong>que</strong> algo quebrou. Como saber que o carro parou — mas não por quê.</p>
+        </div>
+        <div class="good">
+          <span class="tag">Observability</span>
+          <p>Permite <strong>diagnosticar por quê</strong>, sem precisar de código novo. Sensores espalhados que apontam exatamente o que falhou.</p>
+        </div>
+      </div>
+      <p>Métricas: <strong>MTTD</strong> (tempo até detectar), <strong>MTTR</strong> (tempo até responder), <strong>CFR</strong> (taxa de falha em deploys). Regra de ouro: <strong>logue tudo</strong>.</p>
+
+      <h3>Orquestração</h3>
+      <div class="chips">
+        <span class="chip">LangChain</span>
+        <span class="chip">LlamaIndex</span>
+        <span class="chip">Haystack</span>
+        <span class="chip">Flowise</span>
+      </div>
+      <p>Ferramentas de orquestração gerenciam pipelines complexos. <strong>Mas comece sem elas</strong> — entenda a mecânica básica antes de adicionar mais uma camada.</p>
+
+      <h3>Feedback do usuário: o fosso competitivo</h3>
+      <div class="card-grid">
+        <div class="mini"><div class="ico">Explícito</div><h4>Direto do usuário</h4><p>Joinha pra cima/baixo, estrelas, comentários escritos.</p></div>
+        <div class="mini"><div class="ico">Implícito</div><h4>Inferido do comportamento</h4><p>Abandono precoce, regenerar resposta, correções, tamanho da conversa.</p></div>
+      </div>
+      <div class="callout">
+        <div class="lbl">A grande sacada</div>
+        <p>Todo mundo acessa os mesmos foundation models. <strong>Só você</strong> tem acesso a como seus usuários interagem com seu sistema. Esse feedback é seu maior diferencial.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ROADMAP -->
+    <section id="roadmap">
+      <div class="kicker"><span class="dot"></span>Sua jornada</div>
+      <h2>Roteiro passo a passo</h2>
+      <p class="section-sub">A ordem em que eu sugiro estudar — do conceito à mão na massa.</p>
+
+      <div class="flow">
+        <div class="step"><div class="marker"><div class="num">1</div><div class="line"></div></div><div class="body"><h4>Semana 1 — Fundamentos mentais</h4><p>Módulos 00 a 03. Entenda o que é AI Engineering, foundation models, atenção e amostragem. Assista ao StatQuest sobre transformers. Não precisa codar ainda — construa o modelo mental.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">2</div><div class="line"></div></div><div class="body"><h4>Semana 2 — Prompt Engineering na prática</h4><p>Módulo 06. Esta é sua porta de entrada com mão na massa. Faça o exercício de 3 prompts. Como você já domina front-end/TS, monte uma pequena UI que chama uma API de modelo.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">3</div><div class="line"></div></div><div class="body"><h4>Semana 3 — Avaliação &amp; escolha de modelo</h4><p>Módulos 04 e 05. Aprenda a medir se está funcionando — é o que separa amador de profissional. Defina uma métrica e amarre-a a um objetivo de negócio.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">4</div><div class="line"></div></div><div class="body"><h4>Semana 4 — RAG</h4><p>Módulo 07. Construa um RAG simples: pegue alguns PDFs, faça chunking, jogue num vector DB e responda perguntas. Comece term-based, evolua para embeddings.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">5</div><div class="line"></div></div><div class="body"><h4>Semana 5 — Agentes</h4><p>Módulo 08. Dê ferramentas ao seu modelo (uma calculadora, uma busca). Pratique desacoplar planejamento de execução.</p></div></div>
+        <div class="step"><div class="marker"><div class="num">6</div><div class="line"></div></div><div class="body"><h4>Semana 6+ — Avançado sob demanda</h4><p>Módulos 09 a 12. Fine-tuning, datasets, inferência e arquitetura completa. Estude conforme a necessidade real do projeto aparecer — não antes.</p></div></div>
+      </div>
+
+      <div class="tip-box">
+        <div class="lbl">Conselho do autor do workshop</div>
+        <p>Este material é uma <strong>visão de alto nível</strong>. Use como ponto de partida e mapa, depois aprofunde no livro e na prática. Extraia o máximo de prompt engineering <strong>antes</strong> de partir para técnicas pesadas como fine-tuning.</p>
+      </div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section id="resources">
+      <div class="kicker"><span class="dot"></span>Recursos</div>
+      <h2>Livros &amp; Ferramentas</h2>
+      <p class="section-sub">O que vale a pena na sua estante e no seu terminal.</p>
+
+      <h3>Para ler</h3>
+      <div class="res-card">
+        <span class="badge book">LIVRO</span>
+        <div><h4>AI Engineering — Chip Huyen</h4><p>A fonte deste resumo. 800 páginas, a referência definitiva e técnica do campo. Leia depois de pegar a visão geral aqui.</p></div>
+      </div>
+      <div class="res-card">
+        <span class="badge book">LIVRO</span>
+        <div><h4>Designing Machine Learning Systems — Chip Huyen</h4><p>Da mesma autora. Ótimo para a parte de sistemas, MLOps e produção.</p></div>
+      </div>
+
+      <h3>Para assistir</h3>
+      <div class="res-card">
+        <span class="badge vid">VÍDEO</span>
+        <div><h4>StatQuest (YouTube)</h4><p>A melhor explicação visual de transformers e do mecanismo de atenção. Recomendado pelo próprio autor do workshop.</p></div>
+      </div>
+
+      <h3>Para usar</h3>
+      <div class="res-card">
+        <span class="badge tool">PROMPT</span>
+        <div><h4>DSPy &amp; OpenPrompt</h4><p>Automatizam o workflow de prompt engineering. Comece manual primeiro; use depois que dominar o básico.</p></div>
+      </div>
+      <div class="res-card">
+        <span class="badge tool">RAG</span>
+        <div><h4>Vector DBs: Pinecone, Weaviate, Qdrant + Elasticsearch</h4><p>Para a busca embedding-based e term-based do seu RAG.</p></div>
+      </div>
+      <div class="res-card">
+        <span class="badge tool">FINE-TUNE</span>
+        <div><h4>LoRA / PEFT (Hugging Face)</h4><p>A biblioteca para fine-tuning eficiente. Comece por LoRA antes de full fine-tuning.</p></div>
+      </div>
+      <div class="res-card">
+        <span class="badge tool">ORQUESTRAÇÃO</span>
+        <div><h4>LangChain · LlamaIndex · Haystack</h4><p>Gerenciam pipelines complexos. Lembre: comece sem elas para entender a mecânica.</p></div>
+      </div>
+      <div class="res-card">
+        <span class="badge tool">EVAL</span>
+        <div><h4>OpenAI Evals</h4><p>Evaluation harness com ~500 benchmarks prontos para testar modelos.</p></div>
+      </div>
+
+      <div class="foot">
+        <p class="mono">Fim do guia · AI Engineering Speedrun</p>
+        <p style="margin-top:8px">Material de estudo gerado a partir do workshop de 25 de junho. Visão de alto nível do livro de Chip Huyen — use como mapa, aprofunde na prática. Passe o mouse sobre os <span class="term">termos sublinhados<span class="tip">Como este! Todos os termos técnicos têm definição ao passar o mouse.</span></span> para ver as definições.</p>
+      </div>
+    </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// progress bar
+const prog=document.getElementById('prog');
+const main=document.querySelector('main');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  prog.style.width=(window.scrollY/h*100)+'%';
+});
+// active nav highlight
+const links=[...document.querySelectorAll('nav.side a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const active=links.find(l=>l.getAttribute('href')==='#'+e.target.id);
+      if(active)active.classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>obs.observe(s));
+// close mobile menu on link click
+links.forEach(l=>l.addEventListener('click',()=>document.querySelector('nav.side').classList.remove('open')));
+</script>
+</body>
+</html>
